@@ -1,0 +1,16 @@
+[project]
+name = "property-comps-mcp"
+version = "1.0.0"
+description = "MCP server for property comparable sales across 11 global markets"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.26",
+    "httpx>=0.27",
+]
+
+[project.urls]
+Homepage = "https://api.nwc-advisory.com"
+Documentation = "https://api.nwc-advisory.com/docs"
+Repository = "https://github.com/nwca-hub/property-comps-mcp"
