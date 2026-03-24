@@ -1,10 +1,12 @@
 # Property Comps MCP Server
 
-An MCP (Model Context Protocol) server that gives AI agents access to comparable property sales data across 11 global markets. 4.2M+ government-recorded transactions.
+An MCP (Model Context Protocol) server that gives AI agents access to comparable sales data and property transactions across 11 countries. 4.2M+ records sourced from government open data registries — not estimates, not listings.
 
 Works with Claude Desktop, Claude Code, and any MCP-compatible AI client.
 
 **Built by [New Way Capital Advisory](https://nwc-advisory.com)** | [API Docs](https://api.nwc-advisory.com/docs) | [Portfolio X-Ray](https://nwc-advisory.com/xray)
+
+[![Available on RapidAPI](https://img.shields.io/badge/RapidAPI-Property%20Comps%20API-blue?logo=rapidapi)](https://rapidapi.com/search/property-comparable-sales) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ## What It Does
 
@@ -106,15 +108,23 @@ Data source: New York City government property registry
 
 ## Data
 
-All data comes from official government property registries. Updated monthly. Every result is an actual recorded sale — not an estimate, not a listing price.
+All comparable sales data comes from official government open data registries. Updated monthly. Every result is an actual recorded property transaction — not an estimate, not a listing price. The same government sources that banks and surveyors rely on for valuations.
+
+## Also Available on RapidAPI
+
+Don't need MCP? The same comparable sales data is available as a standard REST API on **RapidAPI**, listed under **"Property Comps API"** in the Real Estate category.
+
+- **RapidAPI Listing:** [Property Comparable Sales API](https://rapidapi.com/search/property-comparable-sales) — search for "Property Comparable Sales" on RapidAPI
+- **4 pricing tiers:** Free (50 req/mo), Pro ($29), Ultra ($99), Mega ($299)
+- **No API key needed for MCP** — the MCP server connects directly to the backend
 
 ## API
 
-This MCP server connects to the [Property Comps API](https://api.nwc-advisory.com/docs).
+This MCP server connects to the [Property Comps API](https://api.nwc-advisory.com/docs). The same API powers the RapidAPI listing and all 11 country-specific web apps.
 
 - **API Documentation:** https://api.nwc-advisory.com/docs
 - **OpenAPI Spec:** https://api.nwc-advisory.com/openapi.json
-- **RapidAPI Marketplace:** [Property Comparable Sales API](https://rapidapi.com/search/property%20comparable%20sales)
+- **RapidAPI Marketplace:** [Property Comparable Sales API](https://rapidapi.com/search/property-comparable-sales)
 - **All Markets:** https://api.nwc-advisory.com/markets
 
 ## Other Tools
