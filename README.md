@@ -4,6 +4,8 @@ An MCP (Model Context Protocol) server that gives AI agents access to comparable
 
 Works with Claude Desktop, Claude Code, and any MCP-compatible AI client.
 
+**Built by [New Way Capital Advisory](https://nwc-advisory.com)** | [API Docs](https://api.nwc-advisory.com/docs) | [Portfolio X-Ray](https://nwc-advisory.com/xray)
+
 ## What It Does
 
 Ask your AI assistant questions like:
@@ -16,19 +18,19 @@ The server queries official government property registries and returns real tran
 
 ## Markets
 
-| Market | Transactions | Source | Currency |
-|--------|-------------|--------|----------|
-| United Kingdom | 31,000,000 | HM Land Registry | GBP |
-| France | 8,300,000 | DVF (data.gouv.fr) | EUR |
-| Dubai | 1,006,000 | Dubai Land Department | AED |
-| Singapore | 973,000 | Housing & Development Board | SGD |
-| Taiwan | 669,000 | Ministry of Interior | TWD |
-| New York City | 505,000 | NYC Dept of Finance | USD |
-| Miami | 284,000 | Miami-Dade County | USD |
-| Connecticut | 282,000 | Office of Policy & Management | USD |
-| Philadelphia | 240,000 | Office of Property Assessment | USD |
-| Ireland | 230,000 | Property Price Register | EUR |
-| Chicago | 200,000+ | Cook County Assessor | USD |
+| Market | Transactions | Source | Currency | Web App |
+|--------|-------------|--------|----------|---------|
+| United Kingdom | 31,000,000 | HM Land Registry | GBP | [property.nwc-advisory.com](https://property.nwc-advisory.com) |
+| France | 8,300,000 | DVF (data.gouv.fr) | EUR | [property-fr.nwc-advisory.com](https://property-fr.nwc-advisory.com) |
+| Dubai | 1,006,000 | Dubai Land Department | AED | [property-dxb.nwc-advisory.com](https://property-dxb.nwc-advisory.com) |
+| Singapore | 973,000 | Housing & Development Board | SGD | [property-sg.nwc-advisory.com](https://property-sg.nwc-advisory.com) |
+| Taiwan | 669,000 | Ministry of Interior | TWD | [property-tw.nwc-advisory.com](https://property-tw.nwc-advisory.com) |
+| New York City | 505,000 | NYC Dept of Finance | USD | [property-nyc.nwc-advisory.com](https://property-nyc.nwc-advisory.com) |
+| Miami | 284,000 | Miami-Dade County | USD | [property-miami.nwc-advisory.com](https://property-miami.nwc-advisory.com) |
+| Connecticut | 282,000 | Office of Policy & Management | USD | [property-ct.nwc-advisory.com](https://property-ct.nwc-advisory.com) |
+| Philadelphia | 240,000 | Office of Property Assessment | USD | [property-phl.nwc-advisory.com](https://property-phl.nwc-advisory.com) |
+| Ireland | 230,000 | Property Price Register | EUR | [property-ie.nwc-advisory.com](https://property-ie.nwc-advisory.com) |
+| Chicago | 200,000+ | Cook County Assessor | USD | [property-chi.nwc-advisory.com](https://property-chi.nwc-advisory.com) |
 
 ## Tools
 
@@ -108,9 +110,18 @@ All data comes from official government property registries. Updated monthly. Ev
 
 ## API
 
-This MCP server connects to the Property Comps API at `api.nwc-advisory.com`. The API is also available directly via:
-- [RapidAPI](https://rapidapi.com) — search "Property Comparable Sales"
-- [Swagger docs](https://api.nwc-advisory.com/docs)
+This MCP server connects to the [Property Comps API](https://api.nwc-advisory.com/docs).
+
+- **API Documentation:** https://api.nwc-advisory.com/docs
+- **OpenAPI Spec:** https://api.nwc-advisory.com/openapi.json
+- **RapidAPI Marketplace:** [Property Comparable Sales API](https://rapidapi.com/search/property%20comparable%20sales)
+- **All Markets:** https://api.nwc-advisory.com/markets
+
+## Other Tools
+
+- [Portfolio X-Ray](https://nwc-advisory.com/xray) — Free fund look-through analysis (Morningstar X-Ray alternative)
+- [Portfolio Consolidation](https://nwc-advisory.com/portfolio/consolidation) — Multi-custodian portfolio merging with bilingual PDF reports
+- [Market Risk API](https://nwc-advisory.com) — 7-signal regime detection with full audit trail
 
 ## License
 
