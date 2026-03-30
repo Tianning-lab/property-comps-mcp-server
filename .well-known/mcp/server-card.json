@@ -1,0 +1,19 @@
+{
+  "name": "Property Comps MCP Server",
+  "description": "Comparable property sales data across 11 global markets (UK, France, Dubai, Singapore, NYC, Chicago, Miami, Philadelphia, Connecticut, Ireland, Taiwan). 44M+ government-recorded transactions from official registries.",
+  "homepage": "https://github.com/Tianning-lab/property-comps-mcp-server",
+  "tools": [
+    {
+      "name": "search_property_comps",
+      "description": "Search comparable property sales within a radius of a location. Returns recent transactions with price, date, address, property type, size, and distance."
+    },
+    {
+      "name": "get_area_stats",
+      "description": "Get area price statistics including median price, price per sqft/m2, percentiles, and property type breakdown."
+    },
+    {
+      "name": "list_markets",
+      "description": "List all 11 available markets with metadata including currency, transaction count, and location parameter format."
+    }
+  ]
+}
