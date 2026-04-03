@@ -6,7 +6,7 @@ Works with Claude Desktop, Claude Code, and any MCP-compatible AI client.
 
 **Built by [New Way Capital Advisory](https://nwc-advisory.com)** | [API Docs](https://api.nwc-advisory.com/docs) | [Portfolio X-Ray](https://nwc-advisory.com/xray)
 
-[![Available on RapidAPI](https://img.shields.io/badge/RapidAPI-Property%20Comps%20API-blue?logo=rapidapi)](https://rapidapi.com/search/property-comparable-sales) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Available on RapidAPI](https://img.shields.io/badge/RapidAPI-Property%20Comps%20API-blue?logo=rapidapi)](https://rapidapi.com/NWCA/api/property-comparable-sales) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ## What It Does
 
@@ -114,7 +114,7 @@ All comparable sales data comes from official government open data registries. U
 
 Don't need MCP? The same comparable sales data is available as a standard REST API on **RapidAPI**, listed under **"Property Comps API"** in the Real Estate category.
 
-- **RapidAPI Listing:** [Property Comparable Sales API](https://rapidapi.com/search/property-comparable-sales) — search for "Property Comparable Sales" on RapidAPI
+- **RapidAPI Listing:** [Property Comparable Sales API](https://rapidapi.com/NWCA/api/property-comparable-sales)
 - **4 pricing tiers:** Free (50 req/mo), Pro ($29), Ultra ($99), Mega ($299)
 - **No API key needed for MCP** — the MCP server connects directly to the backend
 
@@ -124,7 +124,7 @@ This MCP server connects to the [Property Comps API](https://api.nwc-advisory.co
 
 - **API Documentation:** https://api.nwc-advisory.com/docs
 - **OpenAPI Spec:** https://api.nwc-advisory.com/openapi.json
-- **RapidAPI Marketplace:** [Property Comparable Sales API](https://rapidapi.com/search/property-comparable-sales)
+- **RapidAPI Marketplace:** [Property Comparable Sales API](https://rapidapi.com/NWCA/api/property-comparable-sales)
 - **All Markets:** https://api.nwc-advisory.com/markets
 
 ## Other Tools
