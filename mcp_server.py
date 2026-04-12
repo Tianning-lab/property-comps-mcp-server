@@ -1,7 +1,7 @@
 """
 Property Comps MCP Server
 Enables Claude, ChatGPT, and other AI agents to look up comparable property sales
-across 11 global markets via the Model Context Protocol.
+across 16 global markets via the Model Context Protocol.
 
 Install: pip install mcp httpx
 Run:     python mcp_server.py
@@ -10,8 +10,8 @@ Config:  Add to Claude Desktop's claude_desktop_config.json or Claude Code's set
 Example queries an AI agent can answer:
 - "What are comparable sales near 10001 in NYC?"
 - "What's the median price in Dubai Marina?"
-- "Show me price trends for SW1A in London"
-- "Generate a PDF valuation report for postcode 75001 in Paris"
+- "Compare Seattle vs Phoenix property prices"
+- "Show me recent sales near SW1A in London"
 """
 
 import httpx
@@ -119,6 +119,55 @@ MARKETS = {
         "currency": "TWD",
         "transactions": "669K",
     },
+    "dc": {
+        "name": "Washington DC",
+        "base_url": "https://property-dc.nwc-advisory.com",
+        "location_param": "zip_code",
+        "location_example": "20001",
+        "radius_param": "radius_miles",
+        "currency": "USD",
+        "transactions": "256K",
+    },
+    "sea": {
+        "name": "Seattle",
+        "base_url": "https://property-us.nwc-advisory.com",
+        "location_param": "zip_code",
+        "location_example": "98115",
+        "radius_param": "radius_miles",
+        "currency": "USD",
+        "transactions": "803K",
+        "api_prefix": "/api/sea",
+    },
+    "phx": {
+        "name": "Phoenix",
+        "base_url": "https://property-us.nwc-advisory.com",
+        "location_param": "zip_code",
+        "location_example": "85004",
+        "radius_param": "radius_miles",
+        "currency": "USD",
+        "transactions": "841K",
+        "api_prefix": "/api/phx",
+    },
+    "den": {
+        "name": "Denver",
+        "base_url": "https://property-us.nwc-advisory.com",
+        "location_param": "zip_code",
+        "location_example": "80202",
+        "radius_param": "radius_miles",
+        "currency": "USD",
+        "transactions": "53K",
+        "api_prefix": "/api/den",
+    },
+    "pit": {
+        "name": "Pittsburgh",
+        "base_url": "https://property-us.nwc-advisory.com",
+        "location_param": "zip_code",
+        "location_example": "15222",
+        "radius_param": "radius_miles",
+        "currency": "USD",
+        "transactions": "288K",
+        "api_prefix": "/api/pit",
+    },
 }
 
 
@@ -145,6 +194,11 @@ def detect_market(location: str) -> str:
         us_phl = ("190", "191", "192", "193", "194")
         us_chi = ("604", "605", "606", "607", "608")
         us_ct = ("060", "061", "062", "063", "064", "065", "066", "067", "068", "069")
+        us_dc = ("200", "201", "202", "203", "204", "205")
+        us_sea = ("980", "981", "982", "983", "984")
+        us_phx = ("850", "851", "852", "853", "855")
+        us_den = ("800", "801", "802", "803", "804")
+        us_pit = ("150", "151", "152", "153", "154", "155", "156")
 
         if first3 in us_nyc:
             return "nyc"
@@ -156,6 +210,16 @@ def detect_market(location: str) -> str:
             return "chi"
         if first3 in us_ct:
             return "ct"
+        if first3 in us_dc:
+            return "dc"
+        if first3 in us_sea:
+            return "sea"
+        if first3 in us_phx:
+            return "phx"
+        if first3 in us_den:
+            return "den"
+        if first3 in us_pit:
+            return "pit"
 
         if first2 == 0 or first2 > 95:
             return "nyc"  # default US
@@ -174,6 +238,16 @@ def detect_market(location: str) -> str:
         return "tw"
     if any(w in loc_lower for w in ["bukit", "ang mo", "tampines", "woodlands", "jurong", "toa payoh"]):
         return "sg"
+    if any(w in loc_lower for w in ["washington dc", "capitol hill dc", "georgetown dc"]):
+        return "dc"
+    if any(w in loc_lower for w in ["seattle", "bellevue wa", "redmond wa", "tacoma"]):
+        return "sea"
+    if any(w in loc_lower for w in ["phoenix", "scottsdale", "tempe az", "mesa az", "chandler az"]):
+        return "phx"
+    if any(w in loc_lower for w in ["denver", "aurora co", "lakewood co", "boulder co"]):
+        return "den"
+    if any(w in loc_lower for w in ["pittsburgh", "mt lebanon", "squirrel hill"]):
+        return "pit"
 
     return "uk"  # fallback
 
@@ -183,7 +257,7 @@ def detect_market(location: str) -> str:
 mcp = FastMCP(
     "Property Comps",
     instructions=(
-        "You have access to property comparable sales data across 11 global markets. "
+        "You have access to property comparable sales data across 16 global markets. "
         "Use search_property_comps to find recent sales near a location, "
         "get_area_stats for market statistics, and list_markets to see all available markets. "
         "Markets auto-detect from location format (postcodes, ZIP codes, area names)."
@@ -202,13 +276,13 @@ async def search_property_comps(
 ) -> str:
     """Search for comparable property sales near a location.
 
-    Covers 11 markets: UK, France, Singapore, NYC, Chicago, Dubai, Miami,
-    Philadelphia, Connecticut, Ireland, Taiwan.
+    Covers 16 markets: UK, France, Singapore, NYC, Chicago, Dubai, Miami,
+    Philadelphia, Connecticut, Ireland, Taiwan, Washington DC, Seattle, Phoenix, Denver, Pittsburgh.
     Returns recent sales with price, date, address, property type, and area statistics.
 
     Args:
         location: Postcode, ZIP code, or area name. Examples: SW1A1AA (UK), 10001 (NYC), 75001 (Paris), Dubai Marina, 310093 (Singapore)
-        market: Market code (optional, auto-detected from location). One of: uk, fr, sg, nyc, chi, dxb, mia, phl, ct, ie, tw
+        market: Market code (optional, auto-detected from location). One of: uk, fr, sg, nyc, chi, dxb, mia, phl, ct, ie, tw, dc, sea, phx, den, pit
         months: Look-back period in months (default: 12)
         radius: Search radius in miles (UK/US) or km (others). Default: 1.0
         property_type: Filter by type. UK: D/S/T/F. NYC: Condo/1-Family. SG: 3 ROOM/4 ROOM/5 ROOM. Optional.
@@ -228,7 +302,8 @@ async def search_property_comps(
     if property_type:
         params["property_type"] = property_type
 
-    url = f"{mkt['base_url']}/v1/comps"
+    prefix = mkt.get("api_prefix", "")
+    url = f"{mkt['base_url']}{prefix}/v1/comps"
 
     try:
         async with httpx.AsyncClient(timeout=30) as client:
@@ -278,7 +353,7 @@ async def get_area_stats(
     """Get price statistics for a property market area.
 
     Returns median, average, min, max prices with breakdown by property type.
-    Covers all 11 markets.
+    Covers all 16 markets.
 
     Args:
         location: Postcode, ZIP code, or area name
@@ -295,7 +370,8 @@ async def get_area_stats(
         "months": months,
     }
 
-    url = f"{mkt['base_url']}/v1/stats"
+    prefix = mkt.get("api_prefix", "")
+    url = f"{mkt['base_url']}{prefix}/v1/stats"
 
     try:
         async with httpx.AsyncClient(timeout=30) as client:
@@ -338,7 +414,7 @@ async def list_markets() -> str:
             f"- **{m['name']}** ({key}): {m['transactions']} transactions, "
             f"currency {m['currency']}, example: {m['location_param']}={m['location_example']}"
         )
-    lines.append("\nTotal: 4.2M+ transactions across 11 markets.")
+    lines.append("\nTotal: 43M+ transactions across 16 markets.")
     lines.append("Data from official government registries.")
     return "\n".join(lines)
 
