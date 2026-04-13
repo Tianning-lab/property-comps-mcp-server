@@ -407,7 +407,7 @@ async def get_area_stats(
 
 @mcp.tool()
 async def list_markets() -> str:
-    """List all 11 available property markets with transaction counts and location examples."""
+    """List all 16 available property markets with transaction counts and location examples."""
     lines = ["Available property markets:\n"]
     for key, m in MARKETS.items():
         lines.append(
