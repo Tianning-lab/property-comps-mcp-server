@@ -74,8 +74,16 @@ async def request_json(path: str, params: dict[str, Any], ctx: Context | None) -
         except OSError:
             expected = ""
         supplied = authorization.removeprefix("Bearer ")
-        if not expected or not authorization.startswith("Bearer ") or not hmac.compare_digest(supplied, expected):
+        try:
+            apify_expected = (Path(credential_dir) / "apify_actor_key").read_text().strip() if credential_dir else ""
+        except OSError:
+            apify_expected = ""
+        apify_call = bool(apify_expected) and authorization.startswith("Bearer ") and hmac.compare_digest(supplied, apify_expected)
+        glama_call = bool(expected) and authorization.startswith("Bearer ") and hmac.compare_digest(supplied, expected)
+        if not (apify_call or glama_call):
             raise ToolError("Invalid Router credential. Connect through your paid provider or use your own RapidAPI key.")
+        if apify_call and (path != "/v1/comps" or params.get("market") not in {"uk", "dxb"}):
+            raise ToolError("Apify pilot access supports comparable sales in England/Wales and Dubai only.")
         if path not in {"/v1/comps", "/v1/stats", "/markets"}:
             raise ToolError("This endpoint is not enabled for Router access.")
         if path == "/v1/comps" and int(params.get("limit", 10)) > 25:
@@ -87,7 +95,7 @@ async def request_json(path: str, params: dict[str, Any], ctx: Context | None) -
         if not gateway_key:
             raise ToolError("Router data access is temporarily unavailable.")
         target = "http://127.0.0.1:8080" + path
-        headers = {"x-gateway-secret": gateway_key, "x-rapidapi-user": "nwca-glama-router", "x-rapidapi-subscription": "PRO"}
+        headers = {"x-gateway-secret": gateway_key, "x-rapidapi-user": "nwca-apify-actor" if apify_call else "nwca-glama-router", "x-rapidapi-subscription": "PRO"}
     else:
         key = api_key(ctx)
         target = f"https://{HOST}{path}"

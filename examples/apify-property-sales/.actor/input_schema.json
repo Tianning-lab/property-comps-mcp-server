@@ -1,0 +1,14 @@
+{
+  "title": "Recorded property sales query",
+  "type": "object",
+  "schemaVersion": 1,
+  "additionalProperties": false,
+  "properties": {
+    "mode": {"title": "Run mode", "type": "string", "enum": ["sample", "live"], "enumTitles": ["Static sample (no data event charge)", "Query recorded sales (paid data event)"], "default": "sample", "description": "Sample always returns the fixed England/Wales fixture captured 2026-12-25 and ignores search fields. Live queries use the market and location below."},
+    "market": {"title": "Market", "type": "string", "enum": ["uk", "dxb"], "enumTitles": ["England and Wales", "Dubai"], "default": "uk", "description": "uk excludes Scotland and Northern Ireland. dxb uses Dubai area names."},
+    "location": {"title": "Postcode or Dubai area", "type": "string", "editor": "textfield", "prefill": "SW1A1AA", "description": "Required for live mode. Examples: SW1A1AA for England/Wales; Dubai Marina for Dubai.", "maxLength": 200},
+    "months": {"title": "Lookback months", "type": "integer", "default": 24, "minimum": 1, "maximum": 360, "description": "Requested search period; actual available source history and freshness may differ."},
+    "limit": {"title": "Maximum sales returned", "type": "integer", "default": 10, "minimum": 1, "maximum": 25, "description": "One successful query is one data event, regardless of returned count. A valid zero-match response is also a successful query."}
+  },
+  "required": ["mode"]
+}

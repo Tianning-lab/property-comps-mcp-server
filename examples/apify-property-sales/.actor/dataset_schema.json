@@ -1,0 +1,22 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "required": ["mode", "market", "query", "returned_count", "notice", "data"],
+    "properties": {
+      "mode": {"type": "string", "enum": ["sample", "live"], "description": "sample is a fixed historical fixture; live is a fresh query of recorded historical sales."},
+      "market": {"type": "string", "enum": ["uk", "dxb"]},
+      "query": {"type": "object", "description": "Actual query used, or saved fixture parameters in sample mode."},
+      "returned_count": {"type": "integer", "minimum": 0, "maximum": 25, "description": "Returned rows, not the total sales in the market."},
+      "notice": {"type": "string"},
+      "data": {"type": "object", "description": "Original response with prices, currencies, sale dates, missing fields, source metadata and query scope preserved.", "properties": {"results": {"type": "array", "items": {"type": "object"}, "maxItems": 25}, "_meta": {"type": "object"}}}
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Query evidence",
+      "transformation": {"fields": ["mode", "market", "returned_count", "notice", "query", "data"]},
+      "display": {"component": "table"}
+    }
+  }
+}

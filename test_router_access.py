@@ -47,4 +47,22 @@ class RouterAccessTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ToolError):
                 await server.request_json('/v1/comps',{'limit':25},self.context())
 
+    async def test_apify_credential_is_separate_and_limited(self):
+        Path(self.tmp.name,'apify_actor_key').write_text('apify-test-only')
+        for path, params in [('/v1/stats',{'market':'uk'}),('/v1/comps',{'market':'nyc'}),('/markets',{})]:
+            with self.assertRaises(ToolError):
+                await server.request_json(path,params,self.context('apify-test-only'))
+        seen=[]
+        def handler(request):
+            seen.append(request)
+            return httpx.Response(200,json={'results':[]})
+        real=httpx.AsyncClient
+        with patch.object(server.httpx,'AsyncClient',lambda **kw:real(transport=httpx.MockTransport(handler),**kw)):
+            await server.request_json('/v1/comps',{'market':'uk','limit':3},self.context('apify-test-only'))
+        self.assertEqual(seen[0].headers['x-rapidapi-user'],'nwca-apify-actor')
+        self.assertNotIn('authorization',seen[0].headers)
+        Path(self.tmp.name,'apify_actor_key').unlink()
+        with self.assertRaises(ToolError):
+            await server.request_json('/v1/comps',{'market':'uk'},self.context('apify-test-only'))
+
 if __name__=='__main__':unittest.main()
