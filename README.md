@@ -142,3 +142,7 @@ python mcp_server.py --transport streamable-http
 HTTP listens on loopback port 8197 by default (`MCP_PORT` overrides it). Deploy behind HTTPS. Tool calls forward only the requesting client's key to the fixed RapidAPI host. `/health` reports process health, not upstream data availability. The service should not have a server-wide `RAPIDAPI_KEY`.
 
 MIT license for the integration code. Data access remains subject to the API subscription and applicable source terms.
+
+## Directory listing
+
+[View the Glama listing](https://glama.ai/mcp/servers/Tianning-lab/property-comps-mcp-server) to browse indexed tools and directory assessments. Directory snapshots can lag releases; use this README for current authentication, supported markets and setup instructions. Live data tools require your own RapidAPI subscription and key.
