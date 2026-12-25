@@ -1,6 +1,8 @@
-"""Recorded property sales through the caller's RapidAPI subscription."""
+"""Recorded property sales through RapidAPI or dedicated paid Router access."""
 import argparse
+import hmac
 import os
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import httpx
@@ -38,7 +40,8 @@ mcp = FastMCP(
     instructions=("Retrieve historical recorded-sale evidence, not live listings or certified valuations. "
                   "Confirm market and location; check coverage before searching. Preserve currency, units, "
                   "source, dates, missing values, filters and truncation. Returned-row statistics are not "
-                  "market-wide statistics. Each data tool call consumes the caller's RapidAPI allowance. "
+                  "market-wide statistics. Data calls use the caller's RapidAPI allowance or paid Router access. "
+                  "Router comparable-sales calls allow at most 25 records. "
                   "Do not retry authentication, subscription or quota failures automatically."),
     host="127.0.0.1", port=int(os.getenv("MCP_PORT", "8197")),
     stateless_http=True, json_response=True,
@@ -59,11 +62,39 @@ def api_key(ctx: Context | None) -> str:
 
 
 async def request_json(path: str, params: dict[str, Any], ctx: Context | None) -> dict[str, Any]:
-    key = api_key(ctx)
+    # Router buyers use a separate credential. Ordinary clients retain their
+    # own RapidAPI subscription; no provider credential is sent to the client.
+    request = ctx.request_context.request if ctx is not None else None
+    authorization = request.headers.get("authorization", "") if request is not None else ""
+    router_call = bool(authorization)
+    if router_call:
+        credential_dir = os.getenv("CREDENTIALS_DIRECTORY", "")
+        try:
+            expected = (Path(credential_dir) / "glama_router_key").read_text().strip() if credential_dir else ""
+        except OSError:
+            expected = ""
+        supplied = authorization.removeprefix("Bearer ")
+        if not expected or not authorization.startswith("Bearer ") or not hmac.compare_digest(supplied, expected):
+            raise ToolError("Invalid Router credential. Connect through your paid provider or use your own RapidAPI key.")
+        if path not in {"/v1/comps", "/v1/stats", "/markets"}:
+            raise ToolError("This endpoint is not enabled for Router access.")
+        if path == "/v1/comps" and int(params.get("limit", 10)) > 25:
+            raise ToolError("Router comparable-sales calls support at most 25 records. Reduce limit to 25 or less.")
+        try:
+            gateway_key = (Path(credential_dir) / "glama_gateway_key").read_text().strip()
+        except OSError:
+            raise ToolError("Router data access is temporarily unavailable.") from None
+        if not gateway_key:
+            raise ToolError("Router data access is temporarily unavailable.")
+        target = "http://127.0.0.1:8080" + path
+        headers = {"x-gateway-secret": gateway_key, "x-rapidapi-user": "nwca-glama-router", "x-rapidapi-subscription": "PRO"}
+    else:
+        key = api_key(ctx)
+        target = f"https://{HOST}{path}"
+        headers = {"x-rapidapi-key": key, "x-rapidapi-host": HOST}
     try:
         async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
-            response = await client.get(f"https://{HOST}{path}", params=params,
-                                        headers={"x-rapidapi-key": key, "x-rapidapi-host": HOST})
+            response = await client.get(target, params=params, headers=headers)
     except httpx.RequestError:
         raise ToolError("Property API request failed or timed out; no transaction evidence retrieved.") from None
     if response.status_code != 200:
@@ -84,6 +115,8 @@ async def request_json(path: str, params: dict[str, Any], ctx: Context | None) -
         raise ToolError("Unexpected property API response shape.")
     if data.get("error") or data.get("success") is False:
         raise ToolError("Property API reported an application error; no usable evidence retrieved.")
+    if router_call and path == "/v1/comps" and isinstance(data.get("results"), list) and len(data["results"]) > 25:
+        raise ToolError("Source exceeded the Router record cap; no usable bounded result delivered.")
     return data
 
 

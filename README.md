@@ -26,6 +26,7 @@ See [the runnable example](examples/uk-agent/README.md) to connect the tools to 
 | Local sample MCP | Free evaluation and evidence-handling tests | Free static sample |
 | x402 client + local evidence MCP | Buying a snapshot, then reusing it in an agent | 0.01 USDC per successful data request on Base |
 | Hosted or local RapidAPI MCP below | Agent-selected locations and live API queries | Your RapidAPI plan |
+| [Glama Router](https://glama.ai/router/sellers/property-comparable-sale) | Agent calls to comparable sales and area statistics | USD 0.01 per successful call |
 
 The x402 client and tutorial are separate from the RapidAPI MCP server. PDF reports cost **5 USDC** and are never purchased by the sample tool. UK coverage means England and Wales; Singapore coverage means HDB resale. Other markets have their own boundaries and source freshness.
 
@@ -38,6 +39,8 @@ Building an integration? [Describe your use case or blocker](https://github.com/
 **Source:** [New Way Capital Advisory](https://nwc-advisory.com) · [API reference](https://api.nwc-advisory.com/docs)
 
 ## Authentication and billing
+
+**Glama Router:** `search_property_comps` and `get_area_stats` are on sale at **USD 0.01 per successful call**. Comparable-sales calls support up to **25 records**. Buyers use Glama Router's account and billing flow; they do not need a RapidAPI subscription for that route. The dedicated server credential is managed by the publisher and Glama, never distributed to buyers. PDF reports are not offered through these two tools. Market discovery remains available without charge directly through `list_markets`.
 
 Subscribe to the API on RapidAPI. Data calls require **your own** RapidAPI key and consume your plan's allowance. Remote clients send `x-rapidapi-key`; local stdio clients set `RAPIDAPI_KEY`. Never put a real key in a repository, prompt, shared config, or URL.
 
