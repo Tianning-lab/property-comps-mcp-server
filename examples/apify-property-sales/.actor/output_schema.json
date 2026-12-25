@@ -2,6 +2,6 @@
   "actorOutputSchemaVersion": 1,
   "title": "Recorded sale evidence",
   "properties": {
-    "evidence": {"title": "Query evidence (JSON)", "description": "One envelope containing the query, scope notes and the original response. Inspect data.results and data._meta; sample mode is explicitly labeled.", "template": "{{links.apiDefaultDatasetUrl}}/items?format=json"}
+    "evidence": {"type": "string", "title": "Query evidence (JSON)", "description": "One envelope containing the query, scope notes and the original response. Inspect data.results and data._meta; sample mode is explicitly labeled.", "template": "{{links.apiDefaultDatasetUrl}}/items?format=json"}
   }
 }
