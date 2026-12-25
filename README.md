@@ -2,6 +2,29 @@
 
 Recorded property-sale evidence for AI agents across 16 configured markets. Retrieve comparable transactions and area statistics while preserving source prices, currencies, dates, missing fields and response scope. Historical evidence, not live listings or a certified appraisal.
 
+## Try it without an account
+
+**[Open the free browser demo](https://api.nwc-advisory.com/tutorials/property-agent-demo.html?utm_source=github&utm_medium=repository&utm_campaign=developer_launch)** · **[Download the MCP starter](https://api.nwc-advisory.com/tutorials/uk-agent-starter.zip)** · **[Integration walkthrough](https://api.nwc-advisory.com/tutorials/agent-integration.html)**
+
+The demo uses a clearly labelled static England-and-Wales sample. It needs no wallet, subscription or model API key. For a real local MCP protocol test after cloning this repository:
+
+```sh
+python -m pip install -r examples/uk-agent/requirements-mcp.txt
+python examples/uk-agent/test_evidence_mcp.py
+```
+
+See [the runnable example](examples/uk-agent/README.md) to connect the tools to your agent. The local example reads one owner-selected evidence file; it never buys data or performs live searches.
+
+| Integration | Best for | Billing |
+| --- | --- | --- |
+| Local sample MCP | Free evaluation and evidence-handling tests | Free static sample |
+| x402 client + local evidence MCP | Buying a snapshot, then reusing it in an agent | 0.01 USDC per successful data request on Base |
+| Hosted or local RapidAPI MCP below | Agent-selected locations and live API queries | Your RapidAPI plan |
+
+The x402 client and tutorial are separate from the RapidAPI MCP server. PDF reports cost **5 USDC** and are never purchased by the sample tool. UK coverage means England and Wales; Singapore coverage means HDB resale. Other markets have their own boundaries and source freshness.
+
+Building an integration? [Describe your use case or blocker](https://github.com/Tianning-lab/property-comps-mcp-server/issues/new?template=integration-feedback.yml), without credentials or customer data.
+
 **Remote MCP:** `https://api.nwc-advisory.com/mcp` (Streamable HTTP)
 
 **Subscription:** [Property Comparable Sales on RapidAPI](https://rapidapi.com/NWCA/api/property-comparable-sales/pricing)

@@ -1,0 +1,38 @@
+name: Integration feedback
+description: Describe a developer use case or integration blocker
+title: "[Integration] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: "This is a public issue. Never include API keys, wallet secrets, private customer data or payment credentials."
+  - type: input
+    id: workflow
+    attributes:
+      label: What are you building?
+      placeholder: "An agent that retrieves recorded sales near a postcode"
+    validations:
+      required: true
+  - type: input
+    id: market
+    attributes:
+      label: Market and framework
+      placeholder: "England/Wales; Python; MCP-capable desktop client"
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Integration route
+      options:
+        - Free sample
+        - x402 paid response
+        - RapidAPI MCP
+        - Still evaluating
+  - type: textarea
+    id: problem
+    attributes:
+      label: What worked, and what blocked you?
+      description: "Include expected behavior and sanitized errors. Describe missing coverage or fields if relevant."
+    validations:
+      required: true

@@ -1,0 +1,2 @@
+# Tested with Python 3.13; v1 API used by this starter.
+mcp==1.29.0
