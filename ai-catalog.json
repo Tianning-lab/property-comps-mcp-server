@@ -1,0 +1,24 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:api.nwc-advisory.com:server/property-comparable-sales",
+      "displayName": "Property Comparable Sales",
+      "type": "application/json",
+      "url": "https://api.nwc-advisory.com/mcp-server.json",
+      "description": "MCP registry configuration for recorded property-sale evidence across 16 configured markets. Authenticated sales and statistics use the caller's RapidAPI subscription. Historical transactions, not live listings or certified valuations.",
+      "version": "2.0.0",
+      "capabilities": ["list_markets", "get_property_coverage", "search_property_comps", "get_area_stats"],
+      "representativeQueries": [
+        "Which property markets and location formats are supported?",
+        "How recent are the available Connecticut property sales records?",
+        "Find recorded comparable sales in Dubai Marina over the last 24 months.",
+        "Find recorded house sales near a confirmed England and Wales postcode.",
+        "Get area sale-price statistics for Dubai Marina with the sample size and currency."
+      ],
+      "tags": ["property", "real-estate", "recorded-sales", "comparable-sales", "mcp"],
+      "metadata": {"artifactFormat": "MCP Registry server.json", "transport": "streamable-http"}
+    }
+  ]
+}
