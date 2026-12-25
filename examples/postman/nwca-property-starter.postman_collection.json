@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "NWCA Property Comparable Sales - Developer Starter",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Recorded-sale evidence across 16 configured markets. Start with the free static UK sample and catalog. UK means England and Wales; Singapore means HDB resale. Historical sales, not live listings or certified appraisals. Authenticated requests consume your RapidAPI allowance. x402 standard data requests cost 0.01 USDC and PDF reports 5 USDC, but this collection never signs payments. Guide: https://api.nwc-advisory.com/tutorials/agent-integration.html"
+  },
+  "variable": [
+    {
+      "key": "rapidapiKey",
+      "value": "",
+      "type": "string",
+      "description": "Set your own subscribed RapidAPI key privately. Never publish a populated value."
+    }
+  ],
+  "item": [
+    {
+      "name": "Start here - no account and no payment",
+      "item": [
+        {
+          "name": "Inspect static England/Wales sample",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.nwc-advisory.com/tutorials/uk-sold-prices-sample.json",
+            "description": "Static excerpt captured 25 December 2026, not a live query. Address fields omitted."
+          },
+          "response": []
+        },
+        {
+          "name": "Discover markets and input schemas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.nwc-advisory.com/agent-payments/markets",
+            "description": "Free market boundaries and market-specific examples."
+          },
+          "response": []
+        },
+        {
+          "name": "Discover paid endpoints and prices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.nwc-advisory.com/agent-payments/catalog",
+            "description": "Free catalog. Reading this does not purchase data."
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect UK x402 quote - expected HTTP 402",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.nwc-advisory.com/agent-payments/comps?market=uk&postcode=SW1A1AA&months=24&limit=3",
+            "description": "Expected HTTP402 is an unpaid quote. Inspect PAYMENT-REQUIRED; this collection does not sign or pay. Use the documented buyer client for an explicitly authorized purchase."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Live data - your RapidAPI subscription required",
+      "item": [
+        {
+          "name": "England/Wales recorded sales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-RapidAPI-Key",
+                "value": "{{rapidapiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "X-RapidAPI-Host",
+                "value": "property-comparable-sales.p.rapidapi.com",
+                "type": "text"
+              }
+            ],
+            "url": "https://property-comparable-sales.p.rapidapi.com/v1/comps?market=uk&postcode=SW1A1AA&months=24&limit=3",
+            "description": "Historical sales near a postcode; preserve GBP, dates, distances, coverage and query scope. Requires your subscribed key and consumes your plan allowance."
+          },
+          "response": []
+        },
+        {
+          "name": "Dubai recorded sales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-RapidAPI-Key",
+                "value": "{{rapidapiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "X-RapidAPI-Host",
+                "value": "property-comparable-sales.p.rapidapi.com",
+                "type": "text"
+              }
+            ],
+            "url": "https://property-comparable-sales.p.rapidapi.com/v1/comps?market=dxb&area_name=Dubai%20Marina&months=24&limit=3",
+            "description": "Historical Dubai transactions, not current inventory. Preserve actual_worth, sale_date, currency and metadata. Requires your subscribed key and consumes your plan allowance."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

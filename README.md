@@ -4,6 +4,8 @@ Recorded property-sale evidence for AI agents across 16 configured markets. Retr
 
 ## Try it without an account
 
+**Postman users:** [Import the six-request starter collection](examples/postman/README.md) to inspect the free sample, market schemas and unpaid quote, then use your own RapidAPI key for UK or Dubai queries.
+
 **[Open the free browser demo](https://api.nwc-advisory.com/tutorials/property-agent-demo.html?utm_source=github&utm_medium=repository&utm_campaign=developer_launch)** · **[Download the MCP starter](https://api.nwc-advisory.com/tutorials/uk-agent-starter.zip)** · **[Integration walkthrough](https://api.nwc-advisory.com/tutorials/agent-integration.html)**
 
 The demo uses a clearly labelled static England-and-Wales sample. It needs no wallet, subscription or model API key. For a real local MCP protocol test after cloning this repository:
