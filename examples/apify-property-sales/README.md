@@ -58,12 +58,6 @@ If the Console table preview fails, use **Export → JSON** or the dataset items
 
 Recorded historical sales are not live listing inventory, certified appraisals or a guarantee of present market value. Nearby sales may not be equivalent comparables. Respect each source's dates, currency, geographic scope, missing fields and data-use terms. Sale prices alone do not establish rental yield. This pilot supports two markets even though NWCA's wider catalogue includes others.
 
-## Developer resources
+## Integration support
 
-- [API documentation](https://api.nwc-advisory.com/docs)
-- [Coverage catalogue](https://api.nwc-advisory.com/agent-payments/markets)
-- [Postman starter](https://www.postman.com/martian-water-7091520/nwca-property-data-api/overview)
-- [Integration tutorial](https://api.nwc-advisory.com/tutorials/agent-integration.html)
-- [NWCA](https://nwc-advisory.com)
-
-For integration support, use the Actor's Issues tab after publication. Do not post credentials or customer data.
+Use the Actor's **API** menu for authenticated integration examples and the **Connect** menu for supported AI clients. For support, use the Actor's **Issues** tab. Do not post credentials or customer data.
