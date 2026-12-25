@@ -1,8 +1,8 @@
 {
   "name": "nwca-property-comps",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Find recorded property comparable sales, check coverage and retrieve area statistics across 16 configured markets through your RapidAPI subscription.",
-  "author": {"name": "Tianning-lab"},
+  "author": {"name": "NWCA"},
   "homepage": "https://api.nwc-advisory.com/tutorials/claude-property-data.html",
   "repository": "https://github.com/Tianning-lab/property-comps-mcp-server",
   "license": "MIT",
