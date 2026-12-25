@@ -1,153 +1,121 @@
-# Property Comps MCP Server
+# Property Comparable Sales MCP
 
-An MCP (Model Context Protocol) server that gives AI agents access to comparable sales data and property transactions across 16 markets in 6 countries. 43M+ records sourced from government open data registries -- not estimates, not listings.
+Recorded property-sale evidence for AI agents across 16 configured markets. Retrieve comparable transactions and area statistics while preserving source prices, currencies, dates, missing fields and response scope. Historical evidence, not live listings or a certified appraisal.
 
-Works with Claude Desktop, Claude Code, and any MCP-compatible AI client.
+**Remote MCP:** `https://api.nwc-advisory.com/mcp` (Streamable HTTP)
 
-**Built by [New Way Capital Advisory](https://nwc-advisory.com)** | [API Docs](https://api.nwc-advisory.com/docs) | [Portfolio X-Ray](https://nwc-advisory.com/xray)
+**Subscription:** [Property Comparable Sales on RapidAPI](https://rapidapi.com/NWCA/api/property-comparable-sales/pricing)
 
-[![Available on RapidAPI](https://img.shields.io/badge/RapidAPI-Property%20Comps%20API-blue?logo=rapidapi)](https://rapidapi.com/NWCA/api/property-comparable-sales) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+**Source:** [New Way Capital Advisory](https://nwc-advisory.com) · [API reference](https://api.nwc-advisory.com/docs)
 
-## What It Does
+## Authentication and billing
 
-Ask your AI assistant questions like:
-- "What are comparable sales near 10001 in NYC?"
-- "What's the median property price in Dubai Marina?"
-- "Show me recent sales near SW1A1DA in London"
-- "Compare Seattle vs Phoenix house prices"
-- "What sold near 80202 in Denver last 6 months?"
+Subscribe to the API on RapidAPI. Data calls require **your own** RapidAPI key and consume your plan's allowance. Remote clients send `x-rapidapi-key`; local stdio clients set `RAPIDAPI_KEY`. Never put a real key in a repository, prompt, shared config, or URL.
 
-The server queries official government property registries and returns real transaction data — not estimates.
+Protocol discovery and `list_markets` do not require a key. Data tools fail with `isError=true` when authentication, validation or upstream requests fail. This is custom API-key authentication, not an OAuth connector. Use a client supporting custom HTTP headers or the local stdio option.
 
-## Markets
+## Connect remotely
 
-| Market | Transactions | Source | Currency | Web App |
-|--------|-------------|--------|----------|---------|
-| United Kingdom | 31,000,000 | HM Land Registry | GBP | [property.nwc-advisory.com](https://property.nwc-advisory.com) |
-| France | 8,300,000 | DVF (data.gouv.fr) | EUR | [property-fr.nwc-advisory.com](https://property-fr.nwc-advisory.com) |
-| Dubai | 1,006,000 | Dubai Land Department | AED | [property-dxb.nwc-advisory.com](https://property-dxb.nwc-advisory.com) |
-| Singapore | 973,000 | Housing & Development Board | SGD | [property-sg.nwc-advisory.com](https://property-sg.nwc-advisory.com) |
-| Phoenix | 841,000 | Maricopa County Assessor | USD | [property-us.nwc-advisory.com](https://property-us.nwc-advisory.com) |
-| Seattle | 803,000 | King County Assessor | USD | [property-us.nwc-advisory.com](https://property-us.nwc-advisory.com) |
-| Taiwan | 669,000 | Ministry of Interior | TWD | [property-tw.nwc-advisory.com](https://property-tw.nwc-advisory.com) |
-| New York City | 505,000 | NYC Dept of Finance | USD | [property-nyc.nwc-advisory.com](https://property-nyc.nwc-advisory.com) |
-| Pittsburgh | 288,000 | Allegheny County | USD | [property-us.nwc-advisory.com](https://property-us.nwc-advisory.com) |
-| Miami | 284,000 | Miami-Dade County | USD | [property-miami.nwc-advisory.com](https://property-miami.nwc-advisory.com) |
-| Connecticut | 282,000 | Office of Policy & Management | USD | [property-ct.nwc-advisory.com](https://property-ct.nwc-advisory.com) |
-| Chicago | 282,000 | Cook County Assessor | USD | [property-chi.nwc-advisory.com](https://property-chi.nwc-advisory.com) |
-| Washington DC | 256,000 | OTR CAMA | USD | [property-dc.nwc-advisory.com](https://property-dc.nwc-advisory.com) |
-| Philadelphia | 240,000 | Office of Property Assessment | USD | [property-phl.nwc-advisory.com](https://property-phl.nwc-advisory.com) |
-| Ireland | 230,000 | Property Price Register | EUR | [property-ie.nwc-advisory.com](https://property-ie.nwc-advisory.com) |
-| Denver | 53,000 | Denver County Assessor | USD | [property-us.nwc-advisory.com](https://property-us.nwc-advisory.com) |
-
-## Tools
-
-| Tool | Description |
-|------|-------------|
-| `search_property_comps` | Search comparable sales by location and radius. Returns prices, dates, addresses, property types, and statistics. |
-| `get_area_stats` | Get area price statistics: median, average, min, max, broken down by property type. |
-| `list_markets` | List all 16 available markets with transaction counts and examples. |
-
-## Installation
-
-```bash
-pip install mcp httpx
-```
-
-## Setup — Claude Desktop
-
-Add to your `claude_desktop_config.json`:
+Configure your MCP client's Streamable HTTP connection with:
 
 ```json
 {
-  "mcpServers": {
-    "property-comps": {
-      "command": "python",
-      "args": ["path/to/mcp_server.py"]
-    }
-  }
+  "url": "https://api.nwc-advisory.com/mcp",
+  "headers": {"x-rapidapi-key": "YOUR_RAPIDAPI_KEY"}
 }
 ```
 
-On macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-On Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+The enclosing configuration format depends on your client. Store the key using that client's secret mechanism. The endpoint does not use a shared provider subscription.
 
-## Setup — Claude Code
+## Run locally with stdio
 
-```bash
-claude mcp add property-comps python /path/to/mcp_server.py
+Requires Python 3.10 or later.
+
+```sh
+git clone https://github.com/Tianning-lab/property-comps-mcp-server.git
+cd property-comps-mcp-server
+python -m venv .venv
+# Activate the environment for your shell, then:
+python -m pip install .
 ```
 
-## How It Works
+Set `RAPIDAPI_KEY` in the environment used to launch the server. Start with:
 
-The server auto-detects the market from your location format:
-
-| Input | Detected Market |
-|-------|----------------|
-| `SW1A1DA` | UK (postcode pattern) |
-| `10001` | NYC (ZIP code range) |
-| `75001` | France (postal code range) |
-| `310093` | Singapore (6-digit code) |
-| `Dubai Marina` | Dubai (area name) |
-| `20001` | Washington DC (ZIP range) |
-| `98115` | Seattle (ZIP range) |
-| `85004` | Phoenix (ZIP range) |
-| `80202` | Denver (ZIP range) |
-| `15222` | Pittsburgh (ZIP range) |
-| `Greenwich` | Connecticut (town name) |
-| `Dublin` | Ireland (county name) |
-| `Taipei` | Taiwan (city name) |
-
-You can also specify the market explicitly: `market="uk"`, `market="nyc"`, etc.
-
-## Example
-
-**User:** "What are recent property sales near 10001 in NYC?"
-
-**AI Response:**
-```
-New York City - 42 comparable sales found near 10001
-
-Statistics: Median: USD 515,000 | Average: USD 892,000 | Range: USD 185,000 - USD 3,200,000
-
-1. USD 515,000 | 2025-12-23 | Condo | 123 W 23rd St, Manhattan
-2. USD 1,250,000 | 2025-11-15 | Condo | 45 W 25th St, Manhattan
-3. USD 375,000 | 2025-10-30 | 1-Family | 310 E 23rd St, Manhattan
-
-Data source: New York City government property registry
+```sh
+python mcp_server.py
 ```
 
-## Data
+Desktop clients can launch Python with the absolute path to `mcp_server.py` as its argument and supply `RAPIDAPI_KEY` through their environment configuration. Python's stdout is reserved for MCP protocol messages.
 
-All comparable sales data comes from official government open data registries. Updated monthly. Every result is an actual recorded property transaction — not an estimate, not a listing price. The same government sources that banks and surveyors rely on for valuations.
+## Tools
 
-## Also Available on RapidAPI
+| Tool | Purpose | Upstream requests |
+|---|---|---|
+| `list_markets` | Configured coverage, location fields, currencies and examples | 0 |
+| `get_property_coverage` | Fetch current `/markets` catalog metadata for one market, including freshness when present | 1 |
+| `search_property_comps` | Retrieve recorded sales for explicit market and location | 1 |
+| `get_area_stats` | Retrieve location/period statistics with original scope and fields | 1 |
 
-Don't need MCP? The same comparable sales data is available as a standard REST API on **RapidAPI**, listed under **"Property Comps API"** in the Real Estate category.
+The coverage tool uses `/markets`: `/v1/coverage` was not exposed through RapidAPI in the December 25, 2026 test. Catalog counts may be approximate, and some markets lack freshness metadata. Inspect the returned records and `_meta` rather than inferring freshness.
 
-- **RapidAPI Listing:** [Property Comparable Sales API](https://rapidapi.com/NWCA/api/property-comparable-sales)
-- **4 pricing tiers:** Free (50 req/mo), Pro ($29), Ultra ($99), Mega ($299)
-- **No API key needed for MCP** — the MCP server connects directly to the backend
+## First agent workflow
 
-## API
+1. Call `list_markets` to choose a supported market and location field.
+2. Call `get_property_coverage` with `{"market":"dxb"}`.
+3. Call `search_property_comps` with:
 
-This MCP server connects to the [Property Comps API](https://api.nwc-advisory.com/docs). The same API powers the RapidAPI listing and all 16 market-specific web apps.
+```json
+{"market":"dxb","location":"Dubai Marina","months":24,"limit":3}
+```
 
-- **API Documentation:** https://api.nwc-advisory.com/docs
-- **OpenAPI Spec:** https://api.nwc-advisory.com/openapi.json
-- **RapidAPI Marketplace:** [Property Comparable Sales API](https://rapidapi.com/NWCA/api/property-comparable-sales)
-- **All Markets:** https://api.nwc-advisory.com/markets
+4. Preserve `actual_worth`, `sale_date`, `_meta.currency`, `area_resolution`, `total_matching`, `truncated`, and `statistics.scope` when present. `actual_worth` is the Dubai price field; do not substitute zero because a generic `price` field is absent.
+5. For an area summary, call `get_area_stats` with the same market, location and period. That tool does not accept all comparable-sales filters; disclose population differences.
 
-## US Markets -- Unified Platform
+Useful agent requests:
 
-The 10 US cities are also available through a single unified interface at [property-us.nwc-advisory.com](https://property-us.nwc-advisory.com) -- one login, one search across NYC, Chicago, Miami, Philadelphia, DC, Seattle, Phoenix, Denver, Pittsburgh, and Connecticut.
+- Find recorded apartment sales in Dubai Marina over the last 24 months.
+- Retrieve historical sale evidence near a confirmed England and Wales postcode.
+- Check whether Connecticut has sufficiently recent records before searching.
+- Retrieve HDB resale evidence for a supported Singapore postal code.
 
-## Other Tools
+## Coverage boundaries
 
-- [Portfolio X-Ray](https://nwc-advisory.com/xray) -- Free fund look-through analysis (Morningstar X-Ray alternative)
-- [Portfolio Consolidation](https://nwc-advisory.com/portfolio/consolidation) -- Multi-custodian portfolio merging with bilingual PDF reports
-- [Market Risk API](https://nwc-advisory.com) -- 7-signal regime detection with full audit trail
+| Code | Coverage |
+|---|---|
+| uk | England and Wales; not all UK nations |
+| fr | France DVF, excluding 57, 67, 68 and 976 |
+| sg | Singapore HDB resale |
+| dxb | Dubai emirate |
+| ie | Republic of Ireland residential |
+| tw | Taiwan |
+| nyc | New York City |
+| chi | Cook County |
+| mia | Miami-Dade County |
+| phl | Philadelphia |
+| ct | Connecticut |
+| dc | Washington DC |
+| sea | King County |
+| phx | Maricopa County |
+| den | Denver County |
+| pit | Allegheny County |
 
-## License
+Market must be explicit: postal codes can be ambiguous. Source availability and field completeness vary. Connecticut and Ireland can require longer look-back windows; consult the catalog's `data_through`, `example_months` and notes where supplied.
 
-MIT
+The search tool sets `relax=false` and caps requests at 50 rows. Do not equate a small returned sample with a market-wide statistic. Do not compare raw amounts across currencies or mix square feet and square metres. Missing values remain missing.
+
+## Version 2 migration
+
+Version 1 called legacy unauthenticated backend URLs; Dubai data calls returned 403 in testing. Version 2 routes data requests through the caller's subscribed RapidAPI host, requires an explicit market, and returns structured original JSON instead of formatted prose. Existing clients must supply a key and market.
+
+RapidAPI also operates a separate MCP endpoint. Its Dubai search succeeded in testing, but errors were not marked `isError=true`, and its schemas listed fewer markets than the gateway. This repository's endpoint provides explicit validation and error behavior.
+
+## Development and deployment
+
+```sh
+python -m unittest -v test_mcp_server.py
+python mcp_server.py --transport streamable-http
+```
+
+HTTP listens on loopback port 8197 by default (`MCP_PORT` overrides it). Deploy behind HTTPS. Tool calls forward only the requesting client's key to the fixed RapidAPI host. `/health` reports process health, not upstream data availability. The service should not have a server-wide `RAPIDAPI_KEY`.
+
+MIT license for the integration code. Data access remains subject to the API subscription and applicable source terms.

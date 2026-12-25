@@ -1,0 +1,26 @@
+# NWCA Property Comparable Sales
+
+> Historical recorded property-sale evidence for AI agents. Not live listings or certified valuations.
+
+## Connect
+
+- [Remote MCP](https://api.nwc-advisory.com/mcp): Streamable HTTP. Supply your own x-rapidapi-key header for data calls.
+- [MCP configuration](https://api.nwc-advisory.com/mcp-server.json): Machine-readable connection metadata.
+- [Integration instructions](https://github.com/Tianning-lab/property-comps-mcp-server): Setup, coverage, tools and limitations.
+- [Subscription and pricing](https://rapidapi.com/NWCA/api/property-comparable-sales/pricing): Each data call consumes your RapidAPI plan allowance.
+- [Official registry record](https://registry.modelcontextprotocol.io/v0.1/servers/com.nwc-advisory.api%2Fproperty-comparable-sales/versions/latest)
+
+## Evidence workflow
+
+Call list_markets, then get_property_coverage for the selected market. Search with an explicit market and location using search_property_comps. Use get_area_stats for area summaries and preserve the population definition.
+
+Markets: uk, fr, sg, dxb, ie, tw, nyc, chi, mia, phl, ct, dc, sea, phx, den, pit.
+uk covers England and Wales. sg covers HDB resale. US codes cover specified cities/counties, not nationwide coverage.
+
+Preserve source fields, currency, area units, dates, nulls, filters and truncation. Dubai prices use actual_worth. Returned-row statistics are not full-market statistics. A tool error is not evidence of zero sales. Stop on authentication or quota errors.
+
+## API reference
+
+- [OpenAPI](https://api.nwc-advisory.com/openapi.json)
+- [API documentation](https://api.nwc-advisory.com/docs)
+- [Market catalog](https://api.nwc-advisory.com/markets)

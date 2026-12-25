@@ -1,423 +1,181 @@
-"""
-Property Comps MCP Server
-Enables Claude, ChatGPT, and other AI agents to look up comparable property sales
-across 16 global markets via the Model Context Protocol.
-
-Install: pip install mcp httpx
-Run:     python mcp_server.py
-Config:  Add to Claude Desktop's claude_desktop_config.json or Claude Code's settings
-
-Example queries an AI agent can answer:
-- "What are comparable sales near 10001 in NYC?"
-- "What's the median price in Dubai Marina?"
-- "Compare Seattle vs Phoenix property prices"
-- "Show me recent sales near SW1A in London"
-"""
+"""Recorded property sales through the caller's RapidAPI subscription."""
+import argparse
+import os
+from typing import Annotated, Any, Literal
 
 import httpx
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import Context, FastMCP
+from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
+from mcp.types import ToolAnnotations
+from pydantic import Field
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
-# ── Market Configuration ──
-
+HOST = "property-comparable-sales.p.rapidapi.com"
+Market = Literal["uk", "fr", "sg", "nyc", "dxb", "chi", "mia", "phl", "ct", "ie", "tw", "dc", "sea", "phx", "den", "pit"]
 MARKETS = {
-    "uk": {
-        "name": "United Kingdom",
-        "base_url": "https://property.nwc-advisory.com",
-        "location_param": "postcode",
-        "location_example": "SW1A1AA",
-        "radius_param": "radius_miles",
-        "currency": "GBP",
-        "transactions": "31M",
-    },
-    "fr": {
-        "name": "France",
-        "base_url": "https://property-fr.nwc-advisory.com",
-        "location_param": "code_postal",
-        "location_example": "75001",
-        "radius_param": "radius_km",
-        "currency": "EUR",
-        "transactions": "8.3M",
-    },
-    "sg": {
-        "name": "Singapore",
-        "base_url": "https://property-sg.nwc-advisory.com",
-        "location_param": "postal_code",
-        "location_example": "310093",
-        "radius_param": "radius_km",
-        "currency": "SGD",
-        "transactions": "973K",
-    },
-    "nyc": {
-        "name": "New York City",
-        "base_url": "https://property-nyc.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "10001",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "505K",
-    },
-    "chi": {
-        "name": "Chicago",
-        "base_url": "https://property-chi.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "60606",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "282K",
-    },
-    "dxb": {
-        "name": "Dubai",
-        "base_url": "https://property-dxb.nwc-advisory.com",
-        "location_param": "area_name",
-        "location_example": "Dubai Marina",
-        "radius_param": "radius_km",
-        "currency": "AED",
-        "transactions": "1M",
-    },
-    "mia": {
-        "name": "Miami",
-        "base_url": "https://property-miami.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "33101",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "284K",
-    },
-    "phl": {
-        "name": "Philadelphia",
-        "base_url": "https://property-phl.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "19103",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "240K",
-    },
-    "ct": {
-        "name": "Connecticut",
-        "base_url": "https://property-ct.nwc-advisory.com",
-        "location_param": "town",
-        "location_example": "Greenwich",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "282K",
-    },
-    "ie": {
-        "name": "Ireland",
-        "base_url": "https://property-ie.nwc-advisory.com",
-        "location_param": "county",
-        "location_example": "Dublin",
-        "radius_param": "radius_km",
-        "currency": "EUR",
-        "transactions": "230K",
-    },
-    "tw": {
-        "name": "Taiwan",
-        "base_url": "https://property-tw.nwc-advisory.com",
-        "location_param": "city_en",
-        "location_example": "Taipei",
-        "radius_param": "radius_km",
-        "currency": "TWD",
-        "transactions": "669K",
-    },
-    "dc": {
-        "name": "Washington DC",
-        "base_url": "https://property-dc.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "20001",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "256K",
-    },
-    "sea": {
-        "name": "Seattle",
-        "base_url": "https://property-us.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "98115",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "803K",
-        "api_prefix": "/api/sea",
-    },
-    "phx": {
-        "name": "Phoenix",
-        "base_url": "https://property-us.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "85004",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "841K",
-        "api_prefix": "/api/phx",
-    },
-    "den": {
-        "name": "Denver",
-        "base_url": "https://property-us.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "80202",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "53K",
-        "api_prefix": "/api/den",
-    },
-    "pit": {
-        "name": "Pittsburgh",
-        "base_url": "https://property-us.nwc-advisory.com",
-        "location_param": "zip_code",
-        "location_example": "15222",
-        "radius_param": "radius_miles",
-        "currency": "USD",
-        "transactions": "288K",
-        "api_prefix": "/api/pit",
-    },
+    "uk": ("England and Wales", "postcode", "GBP", "SW1A1AA"),
+    "fr": ("France DVF; excludes 57, 67, 68 and 976", "code_postal", "EUR", "75001"),
+    "sg": ("Singapore HDB resale", "postal_code", "SGD", "310195"),
+    "nyc": ("New York City", "zip_code", "USD", "10001"),
+    "dxb": ("Dubai emirate", "area_name", "AED", "Dubai Marina"),
+    "chi": ("Cook County", "zip_code", "USD", "60606"),
+    "mia": ("Miami-Dade County", "zip_code", "USD", "33101"),
+    "phl": ("Philadelphia", "zip_code", "USD", "19103"),
+    "ct": ("Connecticut", "town", "USD", "Greenwich"),
+    "ie": ("Republic of Ireland residential", "county", "EUR", "Dublin"),
+    "tw": ("Taiwan", "city", "TWD", "Taipei"),
+    "dc": ("Washington DC", "zip_code", "USD", "20001"),
+    "sea": ("King County", "zip_code", "USD", "98115"),
+    "phx": ("Maricopa County", "zip_code", "USD", "85004"),
+    "den": ("Denver County", "zip_code", "USD", "80202"),
+    "pit": ("Allegheny County", "zip_code", "USD", "15222"),
 }
-
-
-def detect_market(location: str) -> str:
-    """Auto-detect market from location format."""
-    loc = location.strip()
-
-    # UK postcode pattern (letters+digits+space+digit+letters)
-    if len(loc) >= 5 and loc[0].isalpha() and any(c.isdigit() for c in loc[:4]):
-        if " " in loc or len(loc) <= 8:
-            return "uk"
-
-    # Singapore (6 digits)
-    if len(loc) == 6 and loc.isdigit():
-        return "sg"
-
-    # 5-digit codes: distinguish US ZIP from French postal code
-    if len(loc) == 5 and loc.isdigit():
-        first2 = int(loc[:2])
-        first3 = loc[:3]
-
-        us_nyc = ("100", "101", "102", "103", "104", "110", "111", "112", "113", "114", "116")
-        us_mia = ("330", "331", "332", "333", "334", "341")
-        us_phl = ("190", "191", "192", "193", "194")
-        us_chi = ("604", "605", "606", "607", "608")
-        us_ct = ("060", "061", "062", "063", "064", "065", "066", "067", "068", "069")
-        us_dc = ("200", "201", "202", "203", "204", "205")
-        us_sea = ("980", "981", "982", "983", "984")
-        us_phx = ("850", "851", "852", "853", "855")
-        us_den = ("800", "801", "802", "803", "804")
-        us_pit = ("150", "151", "152", "153", "154", "155", "156")
-
-        if first3 in us_nyc:
-            return "nyc"
-        if first3 in us_mia:
-            return "mia"
-        if first3 in us_phl:
-            return "phl"
-        if first3 in us_chi:
-            return "chi"
-        if first3 in us_ct:
-            return "ct"
-        if first3 in us_dc:
-            return "dc"
-        if first3 in us_sea:
-            return "sea"
-        if first3 in us_phx:
-            return "phx"
-        if first3 in us_den:
-            return "den"
-        if first3 in us_pit:
-            return "pit"
-
-        if first2 == 0 or first2 > 95:
-            return "nyc"  # default US
-
-        return "fr"
-
-    # Named locations
-    loc_lower = loc.lower()
-    if any(w in loc_lower for w in ["dubai", "marina", "jumeirah", "palm", "jbr", "downtown"]):
-        return "dxb"
-    if any(w in loc_lower for w in ["greenwich", "stamford", "hartford", "new haven", "connecticut"]):
-        return "ct"
-    if any(w in loc_lower for w in ["dublin", "cork", "galway", "limerick"]):
-        return "ie"
-    if any(w in loc_lower for w in ["taipei", "kaohsiung", "taichung", "tainan"]):
-        return "tw"
-    if any(w in loc_lower for w in ["bukit", "ang mo", "tampines", "woodlands", "jurong", "toa payoh"]):
-        return "sg"
-    if any(w in loc_lower for w in ["washington dc", "capitol hill dc", "georgetown dc"]):
-        return "dc"
-    if any(w in loc_lower for w in ["seattle", "bellevue wa", "redmond wa", "tacoma"]):
-        return "sea"
-    if any(w in loc_lower for w in ["phoenix", "scottsdale", "tempe az", "mesa az", "chandler az"]):
-        return "phx"
-    if any(w in loc_lower for w in ["denver", "aurora co", "lakewood co", "boulder co"]):
-        return "den"
-    if any(w in loc_lower for w in ["pittsburgh", "mt lebanon", "squirrel hill"]):
-        return "pit"
-
-    return "uk"  # fallback
-
-
-# ── MCP Server ──
-
+READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
 mcp = FastMCP(
-    "Property Comps",
-    instructions=(
-        "You have access to property comparable sales data across 16 global markets. "
-        "Use search_property_comps to find recent sales near a location, "
-        "get_area_stats for market statistics, and list_markets to see all available markets. "
-        "Markets auto-detect from location format (postcodes, ZIP codes, area names)."
+    "Property Comparable Sales", website_url="https://api.nwc-advisory.com",
+    instructions=("Retrieve historical recorded-sale evidence, not live listings or certified valuations. "
+                  "Confirm market and location; check coverage before searching. Preserve currency, units, "
+                  "source, dates, missing values, filters and truncation. Returned-row statistics are not "
+                  "market-wide statistics. Each data tool call consumes the caller's RapidAPI allowance. "
+                  "Do not retry authentication, subscription or quota failures automatically."),
+    host="127.0.0.1", port=int(os.getenv("MCP_PORT", "8197")),
+    stateless_http=True, json_response=True,
+    transport_security=TransportSecuritySettings(
+        allowed_hosts=["127.0.0.1:*", "localhost:*", "api.nwc-advisory.com"],
+        allowed_origins=["https://api.nwc-advisory.com"],
     ),
 )
 
 
-@mcp.tool()
-async def search_property_comps(
-    location: str,
-    market: str = "",
-    months: int = 12,
-    radius: float = 1.0,
-    property_type: str = "",
-    limit: int = 10,
-) -> str:
-    """Search for comparable property sales near a location.
+def api_key(ctx: Context | None) -> str:
+    request = ctx.request_context.request if ctx is not None else None
+    # HTTP callers must supply their own key, never a server-wide subscription.
+    key = request.headers.get("x-rapidapi-key", "") if request is not None else os.getenv("RAPIDAPI_KEY", "")
+    if not key.strip():
+        raise ToolError("Authentication required: subscribe on RapidAPI and supply your own RAPIDAPI_KEY (stdio) or x-rapidapi-key header (HTTP).")
+    return key.strip()
 
-    Covers 16 markets: UK, France, Singapore, NYC, Chicago, Dubai, Miami,
-    Philadelphia, Connecticut, Ireland, Taiwan, Washington DC, Seattle, Phoenix, Denver, Pittsburgh.
-    Returns recent sales with price, date, address, property type, and area statistics.
 
-    Args:
-        location: Postcode, ZIP code, or area name. Examples: SW1A1AA (UK), 10001 (NYC), 75001 (Paris), Dubai Marina, 310093 (Singapore)
-        market: Market code (optional, auto-detected from location). One of: uk, fr, sg, nyc, chi, dxb, mia, phl, ct, ie, tw, dc, sea, phx, den, pit
-        months: Look-back period in months (default: 12)
-        radius: Search radius in miles (UK/US) or km (others). Default: 1.0
-        property_type: Filter by type. UK: D/S/T/F. NYC: Condo/1-Family. SG: 3 ROOM/4 ROOM/5 ROOM. Optional.
-        limit: Max results (default: 10)
+async def request_json(path: str, params: dict[str, Any], ctx: Context | None) -> dict[str, Any]:
+    key = api_key(ctx)
+    try:
+        async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
+            response = await client.get(f"https://{HOST}{path}", params=params,
+                                        headers={"x-rapidapi-key": key, "x-rapidapi-host": HOST})
+    except httpx.RequestError:
+        raise ToolError("Property API request failed or timed out; no transaction evidence retrieved.") from None
+    if response.status_code != 200:
+        guidance = {
+            400: "Check the market and location parameters.",
+            401: "Check your RapidAPI key and subscription.",
+            403: "Check your RapidAPI key and plan access.",
+            404: "Requested route or evidence was unavailable; do not infer zero sales.",
+            422: "Check supported location, filters and value ranges.",
+            429: "Rate or quota limit reached. Stop; do not retry automatically.",
+        }.get(response.status_code, "The upstream request did not succeed.")
+        raise ToolError(f"Property API HTTP {response.status_code}. {guidance}")
+    try:
+        data = response.json()
+    except ValueError:
+        raise ToolError("Property API returned invalid JSON; no usable evidence retrieved.") from None
+    if not isinstance(data, dict):
+        raise ToolError("Unexpected property API response shape.")
+    if data.get("error") or data.get("success") is False:
+        raise ToolError("Property API reported an application error; no usable evidence retrieved.")
+    return data
+
+
+def query(location: str, market: str, months: int) -> dict[str, Any]:
+    if market not in MARKETS:
+        raise ToolError("Unsupported market. Call list_markets first.")
+    location = location.strip()
+    if not location:
+        raise ToolError("A nonempty location is required.")
+    return {"market": market, MARKETS[market][1]: location, "months": months}
+
+
+@mcp.tool(annotations=READ_ONLY)
+async def list_markets() -> dict[str, Any]:
+    """Discover 16 configured property markets, location fields and currencies. No paid API call.
+
+    This is a configuration catalog, not a live freshness or availability assertion.
+    Use get_property_coverage for current source coverage before querying sales.
     """
-    market_key = market or detect_market(location)
-    mkt = MARKETS.get(market_key)
-    if not mkt:
-        return f"Unknown market: {market_key}. Use list_markets to see options."
+    return {"markets": [{"market": code, "coverage": item[0], "location_parameter": item[1],
+                         "currency": item[2], "example": item[3]} for code, item in MARKETS.items()],
+            "catalog_version": "2.0.0", "note": "Coverage and field availability vary. Connecticut may require months=36 or longer. Check live coverage."}
 
-    params = {
-        mkt["location_param"]: location,
-        mkt["radius_param"]: radius,
-        "months": months,
-        "limit": limit,
-    }
+
+@mcp.tool(annotations=READ_ONLY)
+async def get_property_coverage(market: Market, ctx: Context) -> dict[str, Any]:
+    """Check configured boundaries and available freshness from the market catalog.
+
+    Use before comparable-sales research. A refresh date does not mean all sales are recent.
+    One API request against the caller's subscription; unavailable fields remain unavailable.
+    """
+    data = await request_json("/markets", {}, ctx)
+    entry = next((item for item in data.get("markets", []) if item.get("market") == market), None)
+    if entry is None:
+        raise ToolError("Market absent from the live catalog; coverage could not be confirmed.")
+    return {"market": market, "configured_boundary": MARKETS[market][0], "catalog_metadata": entry,
+            "source_endpoint": "/markets", "note": "Catalog metadata only. Dates and counts may be unavailable or approximate; inspect sales response metadata. The dedicated /v1/coverage route is not currently exposed through RapidAPI."}
+
+
+@mcp.tool(annotations=READ_ONLY)
+async def search_property_comps(
+    location: Annotated[str, Field(min_length=1, max_length=200)],
+    market: Market, ctx: Context,
+    months: Annotated[int, Field(ge=1, le=360)] = 12,
+    radius: Annotated[float | None, Field(gt=0, le=10)] = None,
+    property_type: str | None = None,
+    limit: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict[str, Any]:
+    """Find recorded comparable property sales for an explicit market and location.
+
+    Examples: Dubai Marina (dxb), SW1A1AA (uk), 10001 (nyc).
+    Historical transactions, not live listings or certified valuations. Returns source fields
+    unchanged, including prices, currency, dates, missing values, filters and truncation.
+    Radius is miles for UK/US and kilometres elsewhere, where the source supports it.
+    This tool sets relax=false: it does not silently widen the requested evidence population.
+    Statistics scoped to returned_rows do not describe all matching sales. One paid/quota call.
+    """
+    params = query(location, market, months)
+    params.update(limit=limit, relax="false")
+    if radius is not None:
+        params["radius_miles" if market in {"uk", "nyc", "chi", "mia", "phl", "ct", "dc", "sea", "phx", "den", "pit"} else "radius_km"] = radius
     if property_type:
         params["property_type"] = property_type
-
-    prefix = mkt.get("api_prefix", "")
-    url = f"{mkt['base_url']}{prefix}/v1/comps"
-
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.get(url, params=params)
-            resp.raise_for_status()
-            data = resp.json()
-    except httpx.HTTPStatusError as e:
-        return f"API error ({e.response.status_code}): {e.response.text[:500]}"
-    except Exception as e:
-        return f"Connection error to {mkt['name']}: {e}"
-
-    results = data.get("results", [])
-    stats = data.get("statistics", {})
-    count = data.get("count", len(results))
-
-    lines = [f"**{mkt['name']}** - {count} comparable sales found near {location}\n"]
-
-    if stats:
-        lines.append(
-            f"**Statistics:** Median: {mkt['currency']} {stats.get('median', 'N/A'):,} | "
-            f"Average: {mkt['currency']} {stats.get('average', 'N/A'):,} | "
-            f"Range: {mkt['currency']} {stats.get('min', 'N/A'):,} - {mkt['currency']} {stats.get('max', 'N/A'):,}\n"
-        )
-
-    for i, r in enumerate(results[:limit], 1):
-        price = r.get("price") or r.get("sale_price") or r.get("resale_price", 0)
-        date = r.get("date") or r.get("sale_date", "")
-        address = r.get("address") or r.get("street_name", "")
-        ptype = r.get("property_type") or r.get("flat_type", "")
-        dist = r.get("distance_miles") or r.get("distance_km", "")
-        area = r.get("floor_area_sqm") or r.get("gross_sqft", "")
-
-        lines.append(f"{i}. {mkt['currency']} {price:,} | {date} | {ptype} | {address}")
-        if dist:
-            lines.append(f"   Distance: {dist} | Area: {area}")
-
-    lines.append(f"\nData source: {mkt['name']} government property registry")
-    return "\n".join(lines)
+    return await request_json("/v1/comps", params, ctx)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 async def get_area_stats(
-    location: str,
-    market: str = "",
-    months: int = 12,
-) -> str:
-    """Get price statistics for a property market area.
+    location: Annotated[str, Field(min_length=1, max_length=200)],
+    market: Market, ctx: Context,
+    months: Annotated[int, Field(ge=1, le=360)] = 12,
+) -> dict[str, Any]:
+    """Retrieve recorded-sale statistics for a market, location and period.
 
-    Returns median, average, min, max prices with breakdown by property type.
-    Covers all 16 markets.
-
-    Args:
-        location: Postcode, ZIP code, or area name
-        market: Market code (optional, auto-detected)
-        months: Look-back period in months (default: 12)
+    Preserve scope, sample size, currency and missing values. This tool does not accept
+    property-type or radius filters; do not imply its population matches a filtered comps query.
+    Use for area summaries, not a valuation of an individual property. One API allowance call.
     """
-    market_key = market or detect_market(location)
-    mkt = MARKETS.get(market_key)
-    if not mkt:
-        return f"Unknown market: {market_key}. Use list_markets to see options."
-
-    params = {
-        mkt["location_param"]: location,
-        "months": months,
-    }
-
-    prefix = mkt.get("api_prefix", "")
-    url = f"{mkt['base_url']}{prefix}/v1/stats"
-
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.get(url, params=params)
-            resp.raise_for_status()
-            data = resp.json()
-    except httpx.HTTPStatusError as e:
-        return f"API error ({e.response.status_code}): {e.response.text[:500]}"
-    except Exception as e:
-        return f"Connection error to {mkt['name']}: {e}"
-
-    stats = data.get("stats", data.get("statistics", {}))
-    by_type = data.get("by_type", {})
-
-    lines = [f"**{mkt['name']}** - Area statistics for {location}\n"]
-
-    if stats:
-        lines.append(f"Median: {mkt['currency']} {stats.get('median', 'N/A'):,}")
-        lines.append(f"Average: {mkt['currency']} {stats.get('average', 'N/A'):,}")
-        lines.append(f"Min: {mkt['currency']} {stats.get('min', 'N/A'):,}")
-        lines.append(f"Max: {mkt['currency']} {stats.get('max', 'N/A'):,}")
-        lines.append(f"Transactions: {stats.get('count', 'N/A')}")
-
-    if by_type:
-        lines.append("\n**By property type:**")
-        for ptype, pstats in by_type.items():
-            lines.append(
-                f"- {ptype}: Median {mkt['currency']} {pstats.get('median', 'N/A'):,} ({pstats.get('count', 0)} sales)"
-            )
-
-    return "\n".join(lines)
+    return await request_json("/v1/stats", query(location, market, months), ctx)
 
 
-@mcp.tool()
-async def list_markets() -> str:
-    """List all 16 available property markets with transaction counts and location examples."""
-    lines = ["Available property markets:\n"]
-    for key, m in MARKETS.items():
-        lines.append(
-            f"- **{m['name']}** ({key}): {m['transactions']} transactions, "
-            f"currency {m['currency']}, example: {m['location_param']}={m['location_example']}"
-        )
-    lines.append("\nTotal: 43M+ transactions across 16 markets.")
-    lines.append("Data from official government registries.")
-    return "\n".join(lines)
+@mcp.custom_route("/health", methods=["GET"])
+async def health(request: Request) -> JSONResponse:
+    return JSONResponse({"status": "ok", "version": "2.0.0", "upstream_checked": False})
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
+    args = parser.parse_args()
+    mcp.run(transport=args.transport)
 
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    main()

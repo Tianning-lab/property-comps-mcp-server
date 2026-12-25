@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.nwc-advisory.api/property-comparable-sales",
+  "title": "Property Comparable Sales",
+  "description": "Recorded property sales, comparable transactions and area statistics across 16 configured markets.",
+  "version": "2.0.0",
+  "websiteUrl": "https://api.nwc-advisory.com",
+  "repository": {"url": "https://github.com/Tianning-lab/property-comps-mcp-server", "source": "github"},
+  "remotes": [{
+    "type": "streamable-http",
+    "url": "https://api.nwc-advisory.com/mcp",
+    "headers": [{
+      "name": "x-rapidapi-key",
+      "description": "Your RapidAPI application key with a Property Comparable Sales subscription. Data calls consume your plan allowance.",
+      "isRequired": true,
+      "isSecret": true
+    }]
+  }]
+}
