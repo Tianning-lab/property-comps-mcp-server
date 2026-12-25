@@ -40,9 +40,19 @@ The output schema exposes a JSON evidence link for humans and AI agents. Preserv
 
 ## Pricing
 
-Target launch pricing is **USD 0.01 for one successful live query**, returning up to 25 sale records. The event is per query, not per returned record. A valid response with zero matches counts as a successful query. Input errors, upstream failures and malformed responses trigger no data event. Sample mode triggers no data event. Check the live Apify pricing panel for applicable platform charges before running.
+Pricing is **USD 0.01 for one successful live query**, returning up to 25 sale records. The event is per query, not per returned record. A valid response with zero matches counts as a successful query. Input errors, upstream failures and malformed responses trigger no data event. Sample mode triggers no data event. Platform usage is included in the configured event price; check the Apify pricing panel before running.
 
-The publisher must configure pay-per-event billing before enabling live mode. This source package is not yet a published Actor or an active Apify offer. No additional RapidAPI subscription or cryptocurrency wallet is intended for Apify buyers. PDF reports are not included in this Actor.
+No additional RapidAPI subscription or cryptocurrency wallet is needed for Apify buyers. PDF reports are not included in this Actor.
+
+## Connect an AI agent
+
+Use the Actor identifier `nwca/nwca-recorded-property-sales` with Apify's MCP integration. Open the Actor's **Connect** menu for client setup, or use [Apify MCP setup](https://mcp.apify.com/?tools=actors%2Cdocs%2Cnwca%2Fnwca-recorded-property-sales). Authenticate with your own Apify account and authorize a spending limit.
+
+Example task: "Find up to 10 recorded property sales in Dubai Marina during the last 24 months. Preserve the source dates, currency and coverage notes."
+
+Start with sample mode to inspect the schema. Switch explicitly to live mode for a location query. The agent must read `data._meta` and distinguish no matches from failed queries. Tool availability does not mean that every Claude or ChatGPT session will automatically discover or call this Actor.
+
+If the Console table preview fails, use **Export → JSON** or the dataset items API. The dataset contains one response envelope with sale records inside `data.results`.
 
 ## Evidence limits
 
