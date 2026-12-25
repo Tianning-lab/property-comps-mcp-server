@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "nwca-property": {
+      "type": "http",
+      "url": "https://api.nwc-advisory.com/mcp",
+      "headers": {"x-rapidapi-key": "${user_config.rapidapi_key}"}
+    }
+  }
+}

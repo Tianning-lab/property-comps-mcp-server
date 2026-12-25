@@ -1,0 +1,19 @@
+{
+  "name": "nwca-property-comps",
+  "version": "1.0.0",
+  "description": "Find recorded property comparable sales, check coverage and retrieve area statistics across 16 configured markets through your RapidAPI subscription.",
+  "author": {"name": "Tianning-lab"},
+  "homepage": "https://api.nwc-advisory.com/tutorials/claude-property-data.html",
+  "repository": "https://github.com/Tianning-lab/property-comps-mcp-server",
+  "license": "MIT",
+  "keywords": ["property", "real-estate", "comparable-sales", "land-registry", "dubai", "hdb", "rapidapi"],
+  "userConfig": {
+    "rapidapi_key": {
+      "type": "string",
+      "title": "RapidAPI subscription key",
+      "description": "Your own key for Property Comparable Sales on RapidAPI. Data calls consume your plan allowance. Enter it here, never in chat or a repository.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

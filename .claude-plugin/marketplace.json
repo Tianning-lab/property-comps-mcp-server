@@ -1,0 +1,12 @@
+{
+  "name": "nwca-property-tools",
+  "description": "NWCA property sales research tools for Claude Code, using the customer's RapidAPI subscription.",
+  "owner": {"name": "Tianning-lab"},
+  "plugins": [
+    {
+      "name": "nwca-property-comps",
+      "source": "./plugins/nwca-property-comps",
+      "description": "Recorded property sales, market coverage and area statistics across 16 configured markets. Uses your RapidAPI subscription."
+    }
+  ]
+}

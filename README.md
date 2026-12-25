@@ -4,6 +4,10 @@ Recorded property-sale evidence for AI agents across 16 configured markets. Retr
 
 ## Try it without an account
 
+**Claude Code:** [Install the property research plugin](plugins/nwca-property-comps/README.md) from this repository's marketplace. It uses your own RapidAPI key in a sensitive client configuration field. See the [Claude guide](https://api.nwc-advisory.com/tutorials/claude-property-data.html).
+
+**ChatGPT:** [Try the sample-file workflow and check live-connector availability](https://api.nwc-advisory.com/tutorials/chatgpt-property-data.html). A private developer connection or third-party directory listing does not imply public ChatGPT directory availability.
+
 **Postman users:** [Import the six-request starter collection](examples/postman/README.md) to inspect the free sample, market schemas and unpaid quote, then use your own RapidAPI key for UK or Dubai queries.
 
 **[Open the free browser demo](https://api.nwc-advisory.com/tutorials/property-agent-demo.html?utm_source=github&utm_medium=repository&utm_campaign=developer_launch)** · **[Download the MCP starter](https://api.nwc-advisory.com/tutorials/uk-agent-starter.zip)** · **[Integration walkthrough](https://api.nwc-advisory.com/tutorials/agent-integration.html)**
