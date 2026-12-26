@@ -1,0 +1,47 @@
+{
+  "sample_notice": "Static real-response excerpt captured 2026-12-25. Not a current query. Address fields omitted. Not a full response.",
+  "results": [
+    {
+      "price": 623000,
+      "date": "2026-10-20",
+      "postcode": "SW1P1RR",
+      "property_type": "F",
+      "distance_miles": 0.39
+    },
+    {
+      "price": 600000,
+      "date": "2026-10-20",
+      "postcode": "SW1W0AJ",
+      "property_type": "F",
+      "distance_miles": 0.28
+    },
+    {
+      "price": 1490000,
+      "date": "2026-09-10",
+      "postcode": "W1J7UQ",
+      "property_type": "O",
+      "distance_miles": 0.45
+    }
+  ],
+  "count": 3,
+  "query_params": {
+    "postcode": "SW1A 1AA",
+    "radius_miles": 0.5,
+    "months": 24,
+    "property_type": null,
+    "min_price": null,
+    "max_price": null,
+    "min_floor_area": null,
+    "max_floor_area": null,
+    "min_epc_rating": null,
+    "limit": 3
+  },
+  "_meta": {
+    "market": "uk",
+    "market_name": "United Kingdom",
+    "currency": "GBP",
+    "response_ms": 935,
+    "source": "Official government property registry",
+    "data_through": "2026-10-30"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "analyses": [
+    {
+      "as_of": "2026-11-01",
+      "units": "percent",
+      "current_value": 3.732507,
+      "window": {
+        "requested_periods": 12,
+        "basis": "calendar months ending at latest source period",
+        "start": "2025-12-01",
+        "end": "2026-11-01",
+        "valid_values": 11,
+        "missing_or_unavailable_periods": 1,
+        "complete": false
+      },
+      "historical_comparison": {
+        "median": 3.353016,
+        "mean": 3.298226,
+        "minimum": 2.391201,
+        "maximum": 4.166615,
+        "current_minus_median": 0.379491,
+        "difference_units": "percentage points",
+        "current_percentile_rank": 77.272727,
+        "percentile_method": "100 * (count below current + 0.5 * count equal to current) / valid count; includes current value"
+      },
+      "trend": {
+        "direction": "insufficient_data",
+        "recent_mean": null,
+        "previous_mean": null,
+        "change": null,
+        "change_units": "percentage points",
+        "method": "mean of latest 3 periods minus mean of preceding 3 periods; direction uses change rounded to 6 decimals",
+        "recent_start": "2026-09-01",
+        "recent_end": "2026-11-01",
+        "previous_start": "2026-06-01",
+        "previous_end": "2026-08-01"
+      },
+      "warnings": [
+        "Historical statistics use available values only; the requested window is incomplete.",
+        "Trend unavailable: both comparison blocks must contain all required values.",
+        "Annual inflation is calculated from seasonally adjusted indexes; it can differ from the headline rate based on unadjusted indexes."
+      ],
+      "indicator_id": "consumer_prices",
+      "measure": "Annual consumer price inflation",
+      "calculation": "(current seasonally adjusted price index / index in same calendar month last year - 1) * 100",
+      "seasonal_adjustment": "seasonally adjusted",
+      "freshness": {
+        "retrieved_at": "2026-12-25T18:54:00.031822+00:00",
+        "latest_nonmissing_period_end": "2026-11-30",
+        "cache_age_hours": 0.19,
+        "stale": false,
+        "definition": "stale if retrieval exceeds 36 hours, or latest monthly period end exceeds 50 days / daily observation exceeds 7 days"
+      },
+      "source": {
+        "provider": "BLS",
+        "url": "https://data.bls.gov/timeseries/CUSR0000SA0",
+        "attribution": "Source: BLS. Retrieved directly by NWCA.",
+        "response_sha256": "aa684160baedfdbb80aa372cb790e83579c6af7d046529bf35302a9241e2467f"
+      },
+      "revision_basis": "latest retrieved values; date filters are observation dates, not information-availability dates",
+      "summary": "Annual consumer price inflation: 3.73251 percent for 2026-11-01. Median over 11 available periods: 3.35302 percent. Recent trend: insufficient data.",
+      "interpretation_limits": "Descriptive history only. Rising or falling does not imply good or bad conditions, a forecast, or statistical significance. No point-in-time backtest support."
+    },
+    {
+      "as_of": "2026-11-01",
+      "units": "percent",
+      "current_value": 2.92681,
+      "window": {
+        "requested_periods": 12,
+        "basis": "calendar months ending at latest source period",
+        "start": "2025-12-01",
+        "end": "2026-11-01",
+        "valid_values": 11,
+        "missing_or_unavailable_periods": 1,
+        "complete": false
+      },
+      "historical_comparison": {
+        "median": 2.565841,
+        "mean": 2.615501,
+        "minimum": 2.446163,
+        "maximum": 2.92681,
+        "current_minus_median": 0.360969,
+        "difference_units": "percentage points",
+        "current_percentile_rank": 95.454545,
+        "percentile_method": "100 * (count below current + 0.5 * count equal to current) / valid count; includes current value"
+      },
+      "trend": {
+        "direction": "insufficient_data",
+        "recent_mean": null,
+        "previous_mean": null,
+        "change": null,
+        "change_units": "percentage points",
+        "method": "mean of latest 3 periods minus mean of preceding 3 periods; direction uses change rounded to 6 decimals",
+        "recent_start": "2026-09-01",
+        "recent_end": "2026-11-01",
+        "previous_start": "2026-06-01",
+        "previous_end": "2026-08-01"
+      },
+      "warnings": [
+        "Historical statistics use available values only; the requested window is incomplete.",
+        "Trend unavailable: both comparison blocks must contain all required values.",
+        "Annual inflation is calculated from seasonally adjusted indexes; it can differ from the headline rate based on unadjusted indexes."
+      ],
+      "indicator_id": "core_consumer_prices",
+      "measure": "Annual core consumer price inflation",
+      "calculation": "(current seasonally adjusted price index / index in same calendar month last year - 1) * 100",
+      "seasonal_adjustment": "seasonally adjusted",
+      "freshness": {
+        "retrieved_at": "2026-12-25T18:54:00.031822+00:00",
+        "latest_nonmissing_period_end": "2026-11-30",
+        "cache_age_hours": 0.19,
+        "stale": false,
+        "definition": "stale if retrieval exceeds 36 hours, or latest monthly period end exceeds 50 days / daily observation exceeds 7 days"
+      },
+      "source": {
+        "provider": "BLS",
+        "url": "https://data.bls.gov/timeseries/CUSR0000SA0L1E",
+        "attribution": "Source: BLS. Retrieved directly by NWCA.",
+        "response_sha256": "aa684160baedfdbb80aa372cb790e83579c6af7d046529bf35302a9241e2467f"
+      },
+      "revision_basis": "latest retrieved values; date filters are observation dates, not information-availability dates",
+      "summary": "Annual core consumer price inflation: 2.92681 percent for 2026-11-01. Median over 11 available periods: 2.56584 percent. Recent trend: insufficient data.",
+      "interpretation_limits": "Descriptive history only. Rising or falling does not imply good or bad conditions, a forecast, or statistical significance. No point-in-time backtest support."
+    }
+  ],
+  "note": "Monthly measures use 12 calendar months; daily yields use 63 source observations. Each measure has its own date and units. No raw time series are returned.",
+  "sample_notice": "Fixed example captured on 2026-12-25. Use paid analytics endpoints for refreshed calculations."
+}

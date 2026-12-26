@@ -4,6 +4,8 @@ Recorded property-sale evidence for AI agents across 16 configured markets. Retr
 
 ## Try it without an account
 
+**[Two runnable agent workflows: property evidence and US economic research](https://api.nwc-advisory.com/tutorials/agent-workflows.html)** — bundled free samples, local MCP, source-preserving agent instructions, and an explicit one-request upgrade to your own RapidAPI subscription. [Source](examples/agent-workflows/README.md).
+
 **Claude Code:** [Install the property research plugin](plugins/nwca-property-comps/README.md) from this repository's marketplace. It uses your own RapidAPI key in a sensitive client configuration field. See the [Claude guide](https://api.nwc-advisory.com/tutorials/claude-property-data.html).
 
 **ChatGPT:** [Try the sample-file workflow and check live-connector availability](https://api.nwc-advisory.com/tutorials/chatgpt-property-data.html). A private developer connection or third-party directory listing does not imply public ChatGPT directory availability.
